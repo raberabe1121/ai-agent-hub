@@ -54,7 +54,8 @@ class RAGStore:
     def _init_tables(self) -> None:
         conn = self._get_conn()
         try:
-            conn.execute("DROP TABLE IF EXISTS vec_documents")
+            # vec_documents は永続データ。起動ごとに DROP するとベクトルだけが消え、
+            # rag_documents の行が検索に出なくなるため、作成のみ行う。
             conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS vec_documents USING vec0(embedding float[384])")
             conn.execute(
                 """
